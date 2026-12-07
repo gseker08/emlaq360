@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\EmlakCrm.Contracts\EmlakCrm.Contracts.csproj" />
     <ProjectReference Include="..\EmlakCrm.Infrastructure\EmlakCrm.Infrastructure.csproj" />
   </ItemGroup>
 

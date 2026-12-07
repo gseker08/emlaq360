@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EmlakCrm.Mobile.ViewModels"
+             x:Class="EmlakCrm.Mobile.Views.LoginPage"
+             x:DataType="vm:LoginViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24,60,24,24" Spacing="12" MaximumWidthRequest="480">
+            <Image Source="house.png" HeightRequest="64" WidthRequest="64" HorizontalOptions="Start" />
+            <Label Text="Emlaq360" Style="{StaticResource Title}" />
+            <Label Text="Hesabınıza giriş yapın" Style="{StaticResource Muted}" Margin="0,0,0,12" />
+
+            <Entry Placeholder="E-posta" Keyboard="Email" Text="{Binding Email}" />
+            <Entry Placeholder="Şifre" IsPassword="True" Text="{Binding Password}"
+                   ReturnCommand="{Binding LoginCommand}" />
+
+            <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource Error}" />
+
+            <Button Text="Giriş yap" Command="{Binding LoginCommand}" Margin="0,8,0,0" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <Label Text="Sunucu adresi" Style="{StaticResource Muted}" Margin="0,24,0,0" />
+            <Entry Text="{Binding ServerAddress}" Keyboard="Url" FontSize="14" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

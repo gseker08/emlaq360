@@ -1,4 +1,5 @@
 using EmlakCrm.Api.Contracts;
+using EmlakCrm.Contracts;
 using EmlakCrm.Api.Services;
 using EmlakCrm.Domain;
 using EmlakCrm.Infrastructure;

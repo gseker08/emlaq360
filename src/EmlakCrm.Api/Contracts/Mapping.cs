@@ -1,3 +1,4 @@
+using EmlakCrm.Contracts;
 using EmlakCrm.Domain;
 
 namespace EmlakCrm.Api.Contracts;

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using EmlakCrm.Api.Contracts;
+using EmlakCrm.Contracts;
 using EmlakCrm.Api.Controllers;
 using EmlakCrm.Domain;
 

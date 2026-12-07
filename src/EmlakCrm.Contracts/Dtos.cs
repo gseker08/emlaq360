@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using EmlakCrm.Domain;
 
-namespace EmlakCrm.Api.Contracts;
+namespace EmlakCrm.Contracts;
 
 public record RegisterRequest(
     [Required, EmailAddress, MaxLength(256)] string Email,

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:EmlakCrm.Mobile.Views"
+       x:Class="EmlakCrm.Mobile.AppShell"
+       Shell.FlyoutBehavior="Disabled">
+
+    <!-- Giriş ekranı. Geçerli oturum varsa LoginViewModel doğrudan "Bugün"e geçer. -->
+    <ShellContent Route="login"
+                  Shell.NavBarIsVisible="False"
+                  ContentTemplate="{DataTemplate views:LoginPage}" />
+
+    <TabBar Route="main">
+        <ShellContent Title="Bugün" Route="today" ContentTemplate="{DataTemplate views:TodayPage}" />
+        <ShellContent Title="Müşteriler" Route="customers" ContentTemplate="{DataTemplate views:CustomersPage}" />
+        <ShellContent Title="Portföyler" Route="properties" ContentTemplate="{DataTemplate views:PropertiesPage}" />
+    </TabBar>
+
+</Shell>

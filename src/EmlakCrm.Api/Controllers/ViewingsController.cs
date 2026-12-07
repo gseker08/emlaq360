@@ -1,4 +1,5 @@
 using EmlakCrm.Api.Contracts;
+using EmlakCrm.Contracts;
 using EmlakCrm.Domain;
 using EmlakCrm.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
