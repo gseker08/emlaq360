@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EmlakCrm.Mobile.ViewModels"
+             xmlns:c="clr-namespace:EmlakCrm.Contracts;assembly=EmlakCrm.Contracts"
+             x:Class="EmlakCrm.Mobile.Views.CustomersPage"
+             x:DataType="vm:CustomersViewModel"
+             Title="Müşteriler">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <SearchBar Placeholder="Ad veya telefon ara" Text="{Binding SearchText}"
+                   SearchCommand="{Binding LoadCommand}" Margin="8,8,8,0" />
+        <Label Grid.Row="1" Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}"
+               Style="{StaticResource Error}" Margin="16,4" />
+
+        <RefreshView Grid.Row="2" Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+            <CollectionView ItemsSource="{Binding Customers}" Margin="16,8">
+                <CollectionView.EmptyView>
+                    <Label Text="Henüz müşteri yok" Style="{StaticResource Muted}" HorizontalOptions="Center" Margin="0,32" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="c:CustomerResponse">
+                        <Border Style="{StaticResource Card}">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <Label Text="{Binding FullName}" FontAttributes="Bold" />
+                                <Label Grid.Row="1" Text="{Binding Phone}" Style="{StaticResource Muted}" />
+                                <Label Grid.Column="1" Text="{Binding Type, Converter={StaticResource EnumDisplay}}"
+                                       TextColor="{StaticResource Primary}" />
+                                <Label Grid.Column="1" Grid.Row="1" Text="{Binding Status, Converter={StaticResource EnumDisplay}}"
+                                       Style="{StaticResource Muted}" HorizontalOptions="End" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EmlakCrm.Mobile.ViewModels"
+             xmlns:c="clr-namespace:EmlakCrm.Contracts;assembly=EmlakCrm.Contracts"
+             x:Class="EmlakCrm.Mobile.Views.TodayPage"
+             x:DataType="vm:TodayViewModel"
+             Title="Bugün">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Çıkış" Command="{Binding LogoutCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="FollowUpTemplate" x:DataType="c:FollowUpResponse">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding CustomerName}" FontAttributes="Bold" />
+                    <Label Text="{Binding Text}" />
+                    <Label Text="{Binding DueDate, Converter={StaticResource UtcToLocal}, StringFormat='{0:d MMMM HH:mm}'}"
+                           Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ViewingTemplate" x:DataType="c:ViewingResponse">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding StartAt, Converter={StaticResource UtcToLocal}, StringFormat='{0:HH:mm}'}"
+                           FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                    <Label Text="{Binding PropertyTitle}" FontAttributes="Bold" />
+                    <Label Text="{Binding CustomerName}" />
+                    <Label Text="{Binding PropertyDistrict}" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="MatchTemplate" x:DataType="c:MatchResponse">
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CustomerName}" FontAttributes="Bold" />
+                        <Label Text="{Binding PropertyTitle}" />
+                        <Label Text="{Binding PropertyPrice, StringFormat='{0:N0} ₺'}" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="1" Text="{Binding Score, StringFormat='%{0}'}"
+                           FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Accent}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+    </ContentPage.Resources>
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16">
+                <Label Text="{Binding Greeting}" Style="{StaticResource Title}" />
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource Error}" />
+
+                <Label Text="Geciken takipler" Style="{StaticResource SectionHeader}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Today.OverdueFollowUps}"
+                                     BindableLayout.ItemTemplate="{StaticResource FollowUpTemplate}"
+                                     BindableLayout.EmptyView="Geciken takip yok" />
+
+                <Label Text="Bugünkü takipler" Style="{StaticResource SectionHeader}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Today.TodayFollowUps}"
+                                     BindableLayout.ItemTemplate="{StaticResource FollowUpTemplate}"
+                                     BindableLayout.EmptyView="Bugün takip yok" />
+
+                <Label Text="Bugünkü gösterimler" Style="{StaticResource SectionHeader}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Today.TodayViewings}"
+                                     BindableLayout.ItemTemplate="{StaticResource ViewingTemplate}"
+                                     BindableLayout.EmptyView="Bugün gösterim yok" />
+
+                <Label Text="Yeni eşleşmeler" Style="{StaticResource SectionHeader}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Today.NewMatches}"
+                                     BindableLayout.ItemTemplate="{StaticResource MatchTemplate}"
+                                     BindableLayout.EmptyView="Yeni eşleşme yok" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

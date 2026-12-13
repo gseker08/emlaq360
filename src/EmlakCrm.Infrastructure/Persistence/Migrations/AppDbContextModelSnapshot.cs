@@ -42,6 +42,9 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("KvkkConsentDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("OfficeId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -56,10 +59,12 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("UserId")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OfficeId");
 
                     b.HasIndex("UserId");
 
@@ -138,6 +143,41 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                     b.ToTable("FollowUps");
                 });
 
+            modelBuilder.Entity("EmlakCrm.Domain.Invitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid>("OfficeId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("OfficeId");
+
+                    b.ToTable("Invitations");
+                });
+
             modelBuilder.Entity("EmlakCrm.Domain.Match", b =>
                 {
                     b.Property<Guid>("Id")
@@ -192,6 +232,25 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                     b.ToTable("Notes");
                 });
 
+            modelBuilder.Entity("EmlakCrm.Domain.Office", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Offices");
+                });
+
             modelBuilder.Entity("EmlakCrm.Domain.Property", b =>
                 {
                     b.Property<Guid>("Id")
@@ -204,9 +263,15 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                     b.Property<int>("Area")
                         .HasColumnType("integer");
 
+                    b.Property<DateOnly?>("AuthorizationEndDate")
+                        .HasColumnType("date");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -218,8 +283,17 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("EidsStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("HasWrittenContract")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("ListingType")
                         .HasColumnType("integer");
+
+                    b.Property<Guid>("OfficeId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid?>("OwnerCustomerId")
                         .HasColumnType("uuid");
@@ -246,6 +320,8 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OfficeId");
 
                     b.HasIndex("OwnerCustomerId");
 
@@ -331,6 +407,9 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid>("OfficeId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -338,10 +417,15 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                     b.Property<string>("Phone")
                         .HasColumnType("text");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("OfficeId");
 
                     b.ToTable("Users");
                 });
@@ -387,11 +471,16 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("EmlakCrm.Domain.Customer", b =>
                 {
+                    b.HasOne("EmlakCrm.Domain.Office", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("EmlakCrm.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("EmlakCrm.Domain.CustomerNeed", b =>
@@ -414,6 +503,15 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("EmlakCrm.Domain.Invitation", b =>
+                {
+                    b.HasOne("EmlakCrm.Domain.Office", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EmlakCrm.Domain.Match", b =>
@@ -446,6 +544,12 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("EmlakCrm.Domain.Property", b =>
                 {
+                    b.HasOne("EmlakCrm.Domain.Office", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("EmlakCrm.Domain.Customer", null)
                         .WithMany()
                         .HasForeignKey("OwnerCustomerId")
@@ -454,7 +558,7 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                     b.HasOne("EmlakCrm.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -473,6 +577,15 @@ namespace EmlakCrm.Infrastructure.Persistence.Migrations
                         .WithMany("PriceHistory")
                         .HasForeignKey("PropertyId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EmlakCrm.Domain.User", b =>
+                {
+                    b.HasOne("EmlakCrm.Domain.Office", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

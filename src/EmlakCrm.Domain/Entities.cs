@@ -1,8 +1,29 @@
 namespace EmlakCrm.Domain;
 
+public class Office
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Yöneticinin bir danışmanı ofise çağırdığı tek kullanımlık davet.</summary>
+public class Invitation
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OfficeId { get; set; }
+    public string Email { get; set; } = "";
+    /// <summary>Danışmanın kayıt olurken girdiği kod.</summary>
+    public string Code { get; set; } = "";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? AcceptedAt { get; set; }
+}
+
 public class User
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OfficeId { get; set; }
+    public UserRole Role { get; set; } = UserRole.Manager;
     public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
     public string FullName { get; set; } = "";
@@ -13,7 +34,9 @@ public class User
 public class Customer
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid UserId { get; set; }
+    public Guid OfficeId { get; set; }
+    /// <summary>Müşteriyle ilgilenen danışman. Boşsa müşteri atanmayı bekliyordur.</summary>
+    public Guid? UserId { get; set; }
     public string FullName { get; set; } = "";
     public string Phone { get; set; } = "";
     public CustomerType Type { get; set; }
@@ -48,6 +71,8 @@ public class CustomerNeed
 public class Property
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OfficeId { get; set; }
+    /// <summary>Portföyü ekleyen danışman.</summary>
     public Guid UserId { get; set; }
     public Guid? OwnerCustomerId { get; set; }
     public string Title { get; set; } = "";
@@ -62,6 +87,12 @@ public class Property
     public int Area { get; set; }
     public string? Description { get; set; }
     public PropertyStatus Status { get; set; } = PropertyStatus.Active;
+    public EidsStatus EidsStatus { get; set; } = EidsStatus.None;
+    /// <summary>Malikin verdiği yetkinin son günü. Boşsa yetki süresi girilmemiştir.</summary>
+    public DateOnly? AuthorizationEndDate { get; set; }
+    public bool HasWrittenContract { get; set; }
+    /// <summary>Portföy satıldı ya da kiralandı durumuna geçtiğinde yazılır; performans raporu bunu sayar.</summary>
+    public DateTime? ClosedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<PropertyPriceHistory> PriceHistory { get; set; } = new();

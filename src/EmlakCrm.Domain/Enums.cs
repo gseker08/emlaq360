@@ -13,3 +13,9 @@ public enum PropertyStatus { Active = 1, Reserved = 2, Sold = 3, Rented = 4, Pas
 
 /// <summary>Gösterim sonrası müşterinin tepkisi.</summary>
 public enum ViewingOutcome { Pending = 0, Liked = 1, Maybe = 2, Disliked = 3, Cancelled = 4 }
+
+/// <summary>Ofis içindeki rol. Yönetici ofisin tüm kayıtlarını görür ve iş dağıtır.</summary>
+public enum UserRole { Manager = 1, Agent = 2 }
+
+/// <summary>Malikin e-Devlet üzerinden verdiği EİDS ilan yetkisinin durumu.</summary>
+public enum EidsStatus { None = 0, Pending = 1, Approved = 2 }

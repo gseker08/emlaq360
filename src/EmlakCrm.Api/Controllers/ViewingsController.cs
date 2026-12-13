@@ -1,4 +1,5 @@
 using EmlakCrm.Api.Contracts;
+using EmlakCrm.Contracts;
 using EmlakCrm.Domain;
 using EmlakCrm.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
@@ -71,13 +72,16 @@ public class ViewingsController(AppDbContext db) : ApiControllerBase
         return NoContent();
     }
 
-    private IQueryable<Viewing> Query() =>
-        db.Viewings.Include(v => v.Customer).Include(v => v.Property).Where(v => v.Customer!.UserId == UserId);
+    private IQueryable<Viewing> Query()
+    {
+        var visible = VisibleCustomers(db).Select(c => c.Id);
+        return db.Viewings.Include(v => v.Customer).Include(v => v.Property).Where(v => visible.Contains(v.CustomerId));
+    }
 
     private async Task<ActionResult?> Apply(Viewing v, ViewingRequest req, CancellationToken ct)
     {
-        var customer = await db.Customers.FirstOrDefaultAsync(c => c.Id == req.CustomerId && c.UserId == UserId, ct);
-        var property = await db.Properties.FirstOrDefaultAsync(p => p.Id == req.PropertyId && p.UserId == UserId, ct);
+        var customer = await VisibleCustomers(db).FirstOrDefaultAsync(c => c.Id == req.CustomerId, ct);
+        var property = await OfficeProperties(db).FirstOrDefaultAsync(p => p.Id == req.PropertyId, ct);
         if (customer is null || property is null)
             return BadRequest(new { message = "Müşteri veya portföy bulunamadı." });
 

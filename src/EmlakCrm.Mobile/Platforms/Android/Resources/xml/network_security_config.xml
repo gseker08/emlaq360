@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Geliştirmede API http://10.0.2.2:5167 (emülatörden bilgisayarın localhost'u) üzerinden çalışır.
+  Şifresiz HTTP yalnızca bu yerel adreslere açıktır; canlı ortamda API HTTPS olmalıdır.
+-->
+<network-security-config>
+	<domain-config cleartextTrafficPermitted="true">
+		<domain includeSubdomains="false">10.0.2.2</domain>
+		<domain includeSubdomains="false">localhost</domain>
+	</domain-config>
+</network-security-config>

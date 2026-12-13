@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EmlakCrm.Api.Contracts;
+using EmlakCrm.Contracts;
 using EmlakCrm.Domain;
 using EmlakCrm.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;

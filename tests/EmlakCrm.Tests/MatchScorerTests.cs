@@ -98,3 +98,43 @@ public class MatchScorerTests
         Assert.Equal(100, MatchScorer.Score(Need(), p));
     }
 }
+
+public class MatchExplainTests
+{
+    private static CustomerNeed Need() => new()
+    {
+        ListingType = ListingType.Sale, PropertyType = PropertyType.Apartment, City = "İstanbul",
+        District = "Kadıköy", MaxPrice = 5_000_000, MinRooms = 3, MinArea = 100
+    };
+
+    private static Property Flat(decimal price = 4_800_000, string district = "Kadıköy", int rooms = 3) => new()
+    {
+        ListingType = ListingType.Sale, PropertyType = PropertyType.Apartment, City = "İstanbul",
+        District = district, Price = price, Rooms = rooms, Area = 120
+    };
+
+    [Fact]
+    public void Perfect_match_has_only_positive_reasons()
+    {
+        var reasons = EmlakCrm.Application.Matching.MatchScorer.Explain(Need(), Flat());
+        Assert.Equal(4, reasons.Count);
+        Assert.All(reasons, r => Assert.True(r.IsPositive));
+    }
+
+    [Fact]
+    public void Deviations_are_named()
+    {
+        var reasons = EmlakCrm.Application.Matching.MatchScorer.Explain(Need(), Flat(price: 5_450_000, district: "Üsküdar", rooms: 2));
+        Assert.Contains(reasons, r => !r.IsPositive && r.Text == "İlçe farklı (Üsküdar)");
+        Assert.Contains(reasons, r => !r.IsPositive && r.Text == "Bütçenin %9 üstünde");
+        Assert.Contains(reasons, r => !r.IsPositive && r.Text == "1 oda eksik");
+    }
+
+    [Fact]
+    public void Non_matching_pair_has_no_reasons()
+    {
+        var other = Flat();
+        other.ListingType = ListingType.Rent;
+        Assert.Empty(EmlakCrm.Application.Matching.MatchScorer.Explain(Need(), other));
+    }
+}
