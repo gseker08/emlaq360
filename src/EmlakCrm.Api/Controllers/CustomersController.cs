@@ -12,9 +12,13 @@ namespace EmlakCrm.Api.Controllers;
 public class CustomersController(AppDbContext db, MatchService matches) : ApiControllerBase
 {
     [HttpGet]
-    public async Task<List<CustomerResponse>> List([FromQuery] string? search, [FromQuery] CustomerStatus? status, CancellationToken ct)
+    public async Task<List<CustomerResponse>> List(
+        [FromQuery] string? search, [FromQuery] CustomerStatus? status,
+        [FromQuery] bool? unassigned, [FromQuery] Guid? assignedTo, CancellationToken ct)
     {
-        var q = db.Customers.Include(c => c.Need).Where(c => c.UserId == UserId);
+        var q = VisibleCustomers(db).Include(c => c.Need).AsQueryable();
+        if (unassigned == true) q = q.Where(c => c.UserId == null);
+        if (assignedTo is not null) q = q.Where(c => c.UserId == assignedTo);
         if (status is not null) q = q.Where(c => c.Status == status);
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -34,7 +38,7 @@ public class CustomersController(AppDbContext db, MatchService matches) : ApiCon
     [HttpPost]
     public async Task<ActionResult<CustomerResponse>> Create(CustomerRequest req, CancellationToken ct)
     {
-        var c = new Customer { UserId = UserId };
+        var c = new Customer { OfficeId = OfficeId, UserId = UserId };
         Apply(c, req);
         db.Customers.Add(c);
         await db.SaveChangesAsync(ct);
@@ -95,7 +99,7 @@ public class CustomersController(AppDbContext db, MatchService matches) : ApiCon
     [HttpGet("{id:guid}/matches")]
     public async Task<ActionResult<List<MatchResponse>>> Matches(Guid id, CancellationToken ct)
     {
-        if (!await db.Customers.AnyAsync(c => c.Id == id && c.UserId == UserId, ct)) return NotFound();
+        if (!await VisibleCustomers(db).AnyAsync(c => c.Id == id, ct)) return NotFound();
         var list = await db.Matches
             .Include(m => m.Property).Include(m => m.CustomerNeed!.Customer)
             .Where(m => m.CustomerNeed!.CustomerId == id)
@@ -106,7 +110,7 @@ public class CustomersController(AppDbContext db, MatchService matches) : ApiCon
     [HttpGet("{id:guid}/notes")]
     public async Task<ActionResult<List<NoteResponse>>> Notes(Guid id, CancellationToken ct)
     {
-        if (!await db.Customers.AnyAsync(c => c.Id == id && c.UserId == UserId, ct)) return NotFound();
+        if (!await VisibleCustomers(db).AnyAsync(c => c.Id == id, ct)) return NotFound();
         return await db.Notes.Where(n => n.CustomerId == id).OrderByDescending(n => n.CreatedAt)
             .Select(n => new NoteResponse(n.Id, n.Text, n.CreatedAt)).ToListAsync(ct);
     }
@@ -114,7 +118,7 @@ public class CustomersController(AppDbContext db, MatchService matches) : ApiCon
     [HttpPost("{id:guid}/notes")]
     public async Task<ActionResult<NoteResponse>> AddNote(Guid id, NoteRequest req, CancellationToken ct)
     {
-        if (!await db.Customers.AnyAsync(c => c.Id == id && c.UserId == UserId, ct)) return NotFound();
+        if (!await VisibleCustomers(db).AnyAsync(c => c.Id == id, ct)) return NotFound();
         var note = new Note { CustomerId = id, Text = req.Text.Trim() };
         db.Notes.Add(note);
         await db.SaveChangesAsync(ct);
@@ -135,8 +139,8 @@ public class CustomersController(AppDbContext db, MatchService matches) : ApiCon
     [HttpPost("{id:guid}/followups/{followUpId:guid}/done")]
     public async Task<IActionResult> CompleteFollowUp(Guid id, Guid followUpId, CancellationToken ct)
     {
-        var f = await db.FollowUps.FirstOrDefaultAsync(
-            x => x.Id == followUpId && x.CustomerId == id && x.Customer!.UserId == UserId, ct);
+        if (!await VisibleCustomers(db).AnyAsync(c => c.Id == id, ct)) return NotFound();
+        var f = await db.FollowUps.FirstOrDefaultAsync(x => x.Id == followUpId && x.CustomerId == id, ct);
         if (f is null) return NotFound();
         f.IsDone = true;
         await db.SaveChangesAsync(ct);
@@ -144,7 +148,7 @@ public class CustomersController(AppDbContext db, MatchService matches) : ApiCon
     }
 
     private Task<Customer?> Find(Guid id, CancellationToken ct) =>
-        db.Customers.Include(c => c.Need).FirstOrDefaultAsync(c => c.Id == id && c.UserId == UserId, ct);
+        VisibleCustomers(db).Include(c => c.Need).FirstOrDefaultAsync(c => c.Id == id, ct);
 
     private static void Apply(Customer c, CustomerRequest req)
     {

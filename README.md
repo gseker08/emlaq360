@@ -60,6 +60,21 @@ dotnet test tests/EmlakCrm.Tests
 - `GET/DELETE /properties/{id}/photos/{photoId}`, `PUT /properties/{id}/photos/order`
 - `GET/POST /viewings` (`from`, `to`, `customerId`, `propertyId` filtreleri), `GET/PUT/DELETE /viewings/{id}`
 - `PUT /viewings/{id}/outcome`
-- `GET /today`
+- `GET /today` (geciken takipler, bugünkü gösterimler, yeni eşleşmeler, biten yetkiler ve "kimi aramalı, neden" listesi)
+- `GET /office`, `GET/POST /office/invitations`, `DELETE /office/invitations/{id}` (yönetici)
+- `POST /office/assignments` müşteri atama/devretme, `GET /office/dashboard`, `GET /office/performance` (yönetici)
+
+## Ofis ve roller
+
+İlk kayıt olan kullanıcı yeni bir ofis kurar ve **Yönetici** olur. Yönetici `POST /office/invitations` ile bir e-posta için
+davet kodu üretir; danışman `/auth/register` isteğinde aynı e-posta ve `inviteCode` ile kayıt olunca ofise **Danışman**
+olarak katılır.
+
+- Danışman yalnızca kendisine atanmış müşterileri (not, takip, gösterim, eşleşme) görür; yönetici ofisin tümünü görür.
+- Portföyler ofiste herkese açıktır, ancak yalnızca ekleyen danışman ya da yönetici değiştirebilir.
+- Atanmamış müşteriyi yalnızca yönetici görür ve atar.
+- Satılık portföyün `canShare` değeri, EİDS onayı alınmış ve yetki süresi geçmemişse true olur (kiralıkta aranmaz).
+- Eşleşme yanıtları puanın gerekçelerini (`reasons`) içerir.
+
 
 Fotoğraflar `Storage:Root` klasörüne yazılır (varsayılan: API klasöründe `uploads/`).
