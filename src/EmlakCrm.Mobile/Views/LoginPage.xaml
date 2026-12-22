@@ -3,25 +3,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:EmlakCrm.Mobile.ViewModels"
              x:Class="EmlakCrm.Mobile.Views.LoginPage"
-             x:DataType="vm:LoginViewModel">
+             x:DataType="vm:LoginViewModel"
+             Title="Giriş">
 
     <ScrollView>
-        <VerticalStackLayout Padding="24,60,24,24" Spacing="12" MaximumWidthRequest="480">
-            <Image Source="house.png" HeightRequest="64" WidthRequest="64" HorizontalOptions="Start" />
+        <VerticalStackLayout Padding="24,56,24,24" Spacing="12" MaximumWidthRequest="480">
+            <Image Source="house.png" HeightRequest="56" WidthRequest="56" HorizontalOptions="Start"
+                   SemanticProperties.Description="Emlaq360 logosu" />
             <Label Text="Emlaq360" Style="{StaticResource Title}" />
-            <Label Text="Hesabınıza giriş yapın" Style="{StaticResource Muted}" Margin="0,0,0,12" />
+            <Label Text="Sahadaki danışmanın asistanı" Style="{StaticResource Muted}" Margin="0,0,0,12" />
 
-            <Entry Placeholder="E-posta" Keyboard="Email" Text="{Binding Email}" />
-            <Entry Placeholder="Şifre" IsPassword="True" Text="{Binding Password}"
-                   ReturnCommand="{Binding LoginCommand}" />
+            <Entry Placeholder="Ad soyad" Text="{Binding FullName}" IsVisible="{Binding IsRegisterMode}"
+                   SemanticProperties.Description="Ad soyad" />
+            <Entry Placeholder="E-posta" Keyboard="Email" Text="{Binding Email}"
+                   SemanticProperties.Description="E-posta" />
+            <Entry Placeholder="Şifre (en az 8 karakter)" IsPassword="True" Text="{Binding Password}"
+                   ReturnCommand="{Binding SubmitCommand}" SemanticProperties.Description="Şifre" />
+
+            <Entry Placeholder="Davet kodu (ofise katılıyorsanız)" Text="{Binding InviteCode}"
+                   IsVisible="{Binding IsRegisterMode}" Keyboard="Plain" SemanticProperties.Description="Davet kodu" />
+            <Entry Placeholder="Ofis adı (yeni ofis kuruyorsanız)" Text="{Binding OfficeName}"
+                   IsVisible="{Binding ShowOfficeName}" SemanticProperties.Description="Ofis adı" />
 
             <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource Error}" />
 
-            <Button Text="Giriş yap" Command="{Binding LoginCommand}" Margin="0,8,0,0" />
+            <Button Text="{Binding SubmitText}" Command="{Binding SubmitCommand}" Margin="0,8,0,0" />
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Button Text="{Binding SwitchText}" Command="{Binding ToggleModeCommand}"
+                    BackgroundColor="Transparent" TextColor="{StaticResource Primary}" FontAttributes="None" />
 
             <Label Text="Sunucu adresi" Style="{StaticResource Muted}" Margin="0,24,0,0" />
-            <Entry Text="{Binding ServerAddress}" Keyboard="Url" FontSize="14" />
+            <Entry Text="{Binding ServerAddress}" Keyboard="Url" FontSize="14"
+                   SemanticProperties.Description="Sunucu adresi" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

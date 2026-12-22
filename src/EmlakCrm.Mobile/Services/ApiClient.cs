@@ -11,6 +11,18 @@ namespace EmlakCrm.Mobile.Services;
 public interface IApiClient
 {
     Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default);
+    Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default);
+    Task<CustomerResponse> GetCustomerAsync(Guid id, CancellationToken ct = default);
+    Task<List<MatchResponse>> GetCustomerMatchesAsync(Guid id, CancellationToken ct = default);
+    Task<List<NoteResponse>> GetNotesAsync(Guid customerId, CancellationToken ct = default);
+    Task<NoteResponse> AddNoteAsync(Guid customerId, string text, CancellationToken ct = default);
+    Task<FollowUpResponse> AddFollowUpAsync(Guid customerId, DateTimeOffset dueDate, string text, CancellationToken ct = default);
+    Task CompleteFollowUpAsync(Guid customerId, Guid followUpId, CancellationToken ct = default);
+    Task<PropertyResponse> GetPropertyAsync(Guid id, CancellationToken ct = default);
+    Task<List<MatchResponse>> GetPropertyMatchesAsync(Guid id, CancellationToken ct = default);
+    Task<List<PhotoResponse>> GetPhotosAsync(Guid propertyId, CancellationToken ct = default);
+    /// <summary>Fotoğraf yetki başlığı gerektirdiği için doğrudan URL yerine baytları indirir.</summary>
+    Task<byte[]> GetPhotoBytesAsync(PhotoResponse photo, CancellationToken ct = default);
     Task<TodayResponse> GetTodayAsync(CancellationToken ct = default);
     Task<List<CustomerResponse>> GetCustomersAsync(string? search = null, CustomerStatus? status = null, CancellationToken ct = default);
     Task<List<PropertyResponse>> GetPropertiesAsync(PropertyStatus? status = null, CancellationToken ct = default);
@@ -27,6 +39,42 @@ public class ApiClient(HttpClient http, IApiSettings settings) : IApiClient
     public Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default) =>
         SendAsync<AuthResponse>(HttpMethod.Post, "auth/login", request, ct);
 
+    public Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default) =>
+        SendAsync<AuthResponse>(HttpMethod.Post, "auth/register", request, ct);
+
+    public Task<CustomerResponse> GetCustomerAsync(Guid id, CancellationToken ct = default) =>
+        SendAsync<CustomerResponse>(HttpMethod.Get, $"customers/{id}", null, ct);
+
+    public Task<List<MatchResponse>> GetCustomerMatchesAsync(Guid id, CancellationToken ct = default) =>
+        SendAsync<List<MatchResponse>>(HttpMethod.Get, $"customers/{id}/matches", null, ct);
+
+    public Task<List<NoteResponse>> GetNotesAsync(Guid customerId, CancellationToken ct = default) =>
+        SendAsync<List<NoteResponse>>(HttpMethod.Get, $"customers/{customerId}/notes", null, ct);
+
+    public Task<NoteResponse> AddNoteAsync(Guid customerId, string text, CancellationToken ct = default) =>
+        SendAsync<NoteResponse>(HttpMethod.Post, $"customers/{customerId}/notes", new NoteRequest(text), ct);
+
+    public Task<FollowUpResponse> AddFollowUpAsync(Guid customerId, DateTimeOffset dueDate, string text, CancellationToken ct = default) =>
+        SendAsync<FollowUpResponse>(HttpMethod.Post, $"customers/{customerId}/followups", new FollowUpRequest(dueDate, text), ct);
+
+    public Task CompleteFollowUpAsync(Guid customerId, Guid followUpId, CancellationToken ct = default) =>
+        SendAsync(HttpMethod.Post, $"customers/{customerId}/followups/{followUpId}/done", null, ct);
+
+    public Task<PropertyResponse> GetPropertyAsync(Guid id, CancellationToken ct = default) =>
+        SendAsync<PropertyResponse>(HttpMethod.Get, $"properties/{id}", null, ct);
+
+    public Task<List<MatchResponse>> GetPropertyMatchesAsync(Guid id, CancellationToken ct = default) =>
+        SendAsync<List<MatchResponse>>(HttpMethod.Get, $"properties/{id}/matches", null, ct);
+
+    public Task<List<PhotoResponse>> GetPhotosAsync(Guid propertyId, CancellationToken ct = default) =>
+        SendAsync<List<PhotoResponse>>(HttpMethod.Get, $"properties/{propertyId}/photos", null, ct);
+
+    public async Task<byte[]> GetPhotoBytesAsync(PhotoResponse photo, CancellationToken ct = default)
+    {
+        using var response = await SendRawAsync(HttpMethod.Get, photo.Url.TrimStart('/'), null, ct);
+        return await response.Content.ReadAsByteArrayAsync(ct);
+    }
+
     public Task<TodayResponse> GetTodayAsync(CancellationToken ct = default) =>
         SendAsync<TodayResponse>(HttpMethod.Get, "today", null, ct);
 
@@ -37,6 +85,19 @@ public class ApiClient(HttpClient http, IApiSettings settings) : IApiClient
         SendAsync<List<PropertyResponse>>(HttpMethod.Get, "properties" + Query(("status", status?.ToString())), null, ct);
 
     private async Task<T> SendAsync<T>(HttpMethod method, string path, object? body, CancellationToken ct)
+    {
+        using var response = await SendRawAsync(method, path, body, ct);
+        return await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct)
+               ?? throw new ApiException(response.StatusCode, "Sunucudan boş yanıt geldi.");
+    }
+
+    private async Task SendAsync(HttpMethod method, string path, object? body, CancellationToken ct)
+    {
+        using var response = await SendRawAsync(method, path, body, ct);
+    }
+
+    /// <summary>İsteği gönderir; başarısız yanıtı <see cref="ApiException"/> olarak fırlatır. Dönen yanıtı çağıran atar.</summary>
+    private async Task<HttpResponseMessage> SendRawAsync(HttpMethod method, string path, object? body, CancellationToken ct)
     {
         // Sunucu adresi çalışma anında değişebildiği için HttpClient.BaseAddress yerine her istekte mutlak adres kurulur.
         using var request = new HttpRequestMessage(method, new Uri(settings.BaseAddress, path));
@@ -57,14 +118,12 @@ public class ApiClient(HttpClient http, IApiSettings settings) : IApiClient
             throw new ApiException(null, "Sunucu zamanında yanıt vermedi.", ex);
         }
 
-        using (response)
+        if (!response.IsSuccessStatusCode)
         {
-            if (!response.IsSuccessStatusCode)
+            using (response)
                 throw new ApiException(response.StatusCode, await ReadErrorAsync(response, ct));
-
-            return await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct)
-                   ?? throw new ApiException(response.StatusCode, "Sunucudan boş yanıt geldi.");
         }
+        return response;
     }
 
     /// <summary>API hataları <c>{ message }</c> ya da doğrulama için ProblemDetails (<c>title</c>, <c>errors</c>) döner.</summary>

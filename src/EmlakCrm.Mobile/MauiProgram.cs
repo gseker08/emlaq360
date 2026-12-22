@@ -30,6 +30,7 @@ public static class MauiProgram
             .AddHttpMessageHandler<AuthHeaderHandler>();
 
         builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
+        builder.Services.AddSingleton<IContactService, ContactService>();
 
         // Shell ve sayfalar
         builder.Services.AddSingleton<AppShell>();
@@ -37,6 +38,8 @@ public static class MauiProgram
         builder.Services.AddTransient<TodayPage>().AddTransient<TodayViewModel>();
         builder.Services.AddTransient<CustomersPage>().AddTransient<CustomersViewModel>();
         builder.Services.AddTransient<PropertiesPage>().AddTransient<PropertiesViewModel>();
+        builder.Services.AddTransient<CustomerDetailPage>().AddTransient<CustomerDetailViewModel>();
+        builder.Services.AddTransient<PropertyDetailPage>().AddTransient<PropertyDetailViewModel>();
 
 #if DEBUG
         builder.Logging.AddDebug();

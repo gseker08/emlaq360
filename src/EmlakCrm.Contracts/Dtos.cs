@@ -81,7 +81,7 @@ public record MatchResponse(
     Guid Id, int Score, bool IsSeen,
     Guid CustomerId, string CustomerName, string CustomerPhone,
     Guid PropertyId, string PropertyTitle, decimal PropertyPrice, string PropertyDistrict,
-    List<MatchReasonResponse> Reasons);
+    List<MatchReasonResponse> Reasons, bool PropertyCanShare);
 
 /// <summary>Puanın gerekçesi. <c>IsPositive</c> false ise talepten sapmadır (ör. "Bütçenin %9 üstünde").</summary>
 public record MatchReasonResponse(bool IsPositive, string Text);

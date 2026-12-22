@@ -2,8 +2,12 @@ using System.Text.Json;
 
 namespace EmlakCrm.Mobile.Services;
 
-public record Session(string Token, DateTime ExpiresAt, Guid UserId, string FullName)
+public record Session(
+    string Token, DateTime ExpiresAt, Guid UserId, string FullName,
+    Guid OfficeId = default, string OfficeName = "", EmlakCrm.Domain.UserRole Role = EmlakCrm.Domain.UserRole.Agent)
 {
+    public bool IsManager => Role == EmlakCrm.Domain.UserRole.Manager;
+
     /// <summary>Süresi dolmak üzere olan token'ı geçersiz sayar; istek yolda bitmesin.</summary>
     public bool IsValid => ExpiresAt > DateTime.UtcNow.AddMinutes(1);
 }

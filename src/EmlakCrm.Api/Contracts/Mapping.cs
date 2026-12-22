@@ -31,7 +31,8 @@ public static class Mapping
         m.Id, m.Score, m.IsSeen,
         m.CustomerNeed!.Customer!.Id, m.CustomerNeed.Customer.FullName, m.CustomerNeed.Customer.Phone,
         m.Property!.Id, m.Property.Title, m.Property.Price, m.Property.District,
-        MatchScorer.Explain(m.CustomerNeed, m.Property).Select(r => new MatchReasonResponse(r.IsPositive, r.Text)).ToList());
+        MatchScorer.Explain(m.CustomerNeed, m.Property).Select(r => new MatchReasonResponse(r.IsPositive, r.Text)).ToList(),
+        m.Property.CanShare(Clock.TodayInIstanbul()));
 
     public static PhotoResponse ToResponse(this PropertyPhoto p) => new(
         p.Id, $"/properties/{p.PropertyId}/photos/{p.Id}", p.ContentType, p.Size, p.SortOrder);

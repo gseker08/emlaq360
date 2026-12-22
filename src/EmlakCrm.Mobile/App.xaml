@@ -11,6 +11,7 @@
             </ResourceDictionary.MergedDictionaries>
             <conv:UtcToLocalConverter x:Key="UtcToLocal" />
             <conv:EnumDisplayConverter x:Key="EnumDisplay" />
+            <conv:InverseBoolConverter x:Key="Not" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

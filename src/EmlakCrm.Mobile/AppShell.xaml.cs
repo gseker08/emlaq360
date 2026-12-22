@@ -5,7 +5,7 @@ public partial class AppShell : Shell
     public AppShell()
     {
         InitializeComponent();
-        // Sekme dışı detay sayfaları burada kaydedilecek, örn.:
-        // Routing.RegisterRoute("customer", typeof(CustomerDetailPage));
+        Routing.RegisterRoute(Routes.CustomerDetail, typeof(Views.CustomerDetailPage));
+        Routing.RegisterRoute(Routes.PropertyDetail, typeof(Views.PropertyDetailPage));
     }
 }
