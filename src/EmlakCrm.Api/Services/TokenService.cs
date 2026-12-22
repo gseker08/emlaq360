@@ -15,6 +15,9 @@ public class JwtOptions
 
 public class TokenService(JwtOptions options)
 {
+    public const string OfficeClaim = "office";
+    public const string RoleClaim = "role";
+
     public (string Token, DateTime ExpiresAt) Create(User user)
     {
         var expires = DateTime.UtcNow.AddDays(options.ExpiryDays);
@@ -22,7 +25,12 @@ public class TokenService(JwtOptions options)
         var token = new JwtSecurityToken(
             issuer: options.Issuer,
             audience: options.Issuer,
-            claims: [new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString())],
+            claims:
+            [
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                new Claim(OfficeClaim, user.OfficeId.ToString()),
+                new Claim(RoleClaim, user.Role.ToString())
+            ],
             expires: expires,
             signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
         return (new JwtSecurityTokenHandler().WriteToken(token), expires);

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EmlakCrm.Mobile.ViewModels"
+             xmlns:c="clr-namespace:EmlakCrm.Contracts;assembly=EmlakCrm.Contracts"
+             x:Class="EmlakCrm.Mobile.Views.TodayPage"
+             x:DataType="vm:TodayViewModel"
+             Title="Bugün">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Çıkış" Command="{Binding LogoutCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="8">
+                <Label Text="{Binding Greeting}" Style="{StaticResource Title}" />
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource Error}" />
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Border Style="{StaticResource Card}" Margin="0">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding ViewingText}" FontSize="22" FontAttributes="Bold" />
+                            <Label Text="Gösterim" Style="{StaticResource Muted}" FontSize="11" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding OverdueText}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Danger}" />
+                            <Label Text="Geciken takip" Style="{StaticResource Muted}" FontSize="11" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding ExpiringText}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Warning}" />
+                            <Label Text="Biten yetki" Style="{StaticResource Muted}" FontSize="11" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Label Text="Bugünkü gösterimler" Style="{StaticResource SectionHeader}" IsVisible="{Binding Viewings.Count}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Viewings}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="c:ViewingResponse">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenViewingCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <Label Text="{Binding StartAt, StringFormat='{0:HH:mm}'}" FontSize="17" FontAttributes="Bold"
+                                           TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                        <Label Text="{Binding PropertyTitle}" FontAttributes="Bold" />
+                                        <Label Text="{Binding CustomerName}" />
+                                        <Label Text="{Binding PropertyAddress}" Style="{StaticResource Muted}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="Kimi aramalı, neden" Style="{StaticResource SectionHeader}" IsVisible="{Binding Actions.Count}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Actions}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="c:TodayActionResponse">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenActionCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Reason}" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Primary}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Kind}" Value="OverdueFollowUp">
+                                                    <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Kind}" Value="AuthorizationExpiring">
+                                                    <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                        <Label Text="{Binding Detail}" Style="{StaticResource Muted}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Ara" Style="{StaticResource IconButton}"
+                                            Command="{Binding CallCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}" CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="Ara" />
+                                    <Button Grid.Column="2" Text="WA" Style="{StaticResource IconButton}"
+                                            Command="{Binding WhatsAppCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}" CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="WhatsApp ile yaz" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="Bugün için bir iş görünmüyor." Style="{StaticResource Muted}" HorizontalOptions="Center"
+                       Margin="0,32" IsVisible="{Binding IsEmpty}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

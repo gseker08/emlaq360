@@ -1,4 +1,5 @@
 using EmlakCrm.Api.Contracts;
+using EmlakCrm.Contracts;
 using EmlakCrm.Api.Services;
 using EmlakCrm.Domain;
 using EmlakCrm.Infrastructure;
@@ -17,7 +18,7 @@ public class PropertyPhotosController(AppDbContext db, IFileStorage storage) : A
     [HttpGet]
     public async Task<ActionResult<List<PhotoResponse>>> List(Guid propertyId, CancellationToken ct)
     {
-        if (!await OwnsProperty(propertyId, ct)) return NotFound();
+        if (!await CanView(propertyId, ct)) return NotFound();
         var photos = await db.PropertyPhotos.Where(p => p.PropertyId == propertyId)
             .OrderBy(p => p.SortOrder).ToListAsync(ct);
         return photos.Select(p => p.ToResponse()).ToList();
@@ -82,7 +83,7 @@ public class PropertyPhotosController(AppDbContext db, IFileStorage storage) : A
     [HttpDelete("{photoId:guid}")]
     public async Task<IActionResult> Delete(Guid propertyId, Guid photoId, CancellationToken ct)
     {
-        var photo = await Find(propertyId, photoId, ct);
+        var photo = await Find(propertyId, photoId, ct, forWrite: true);
         if (photo is null) return NotFound();
         db.PropertyPhotos.Remove(photo);
         await db.SaveChangesAsync(ct);
@@ -105,11 +106,19 @@ public class PropertyPhotosController(AppDbContext db, IFileStorage storage) : A
         return photos.OrderBy(p => p.SortOrder).Select(p => p.ToResponse()).ToList();
     }
 
-    private Task<bool> OwnsProperty(Guid propertyId, CancellationToken ct) =>
-        db.Properties.AnyAsync(p => p.Id == propertyId && p.UserId == UserId, ct);
+    /// <summary>Fotoğrafları ofisteki herkes görür.</summary>
+    private Task<bool> CanView(Guid propertyId, CancellationToken ct) =>
+        OfficeProperties(db).AnyAsync(p => p.Id == propertyId, ct);
 
-    private async Task<PropertyPhoto?> Find(Guid propertyId, Guid photoId, CancellationToken ct) =>
-        await OwnsProperty(propertyId, ct)
+    /// <summary>Fotoğrafları yalnızca portföyü ekleyen danışman veya yönetici değiştirir.</summary>
+    private Task<bool> OwnsProperty(Guid propertyId, CancellationToken ct)
+    {
+        var (userId, isManager) = (UserId, IsManager);
+        return OfficeProperties(db).AnyAsync(p => p.Id == propertyId && (isManager || p.UserId == userId), ct);
+    }
+
+    private async Task<PropertyPhoto?> Find(Guid propertyId, Guid photoId, CancellationToken ct, bool forWrite = false) =>
+        await (forWrite ? OwnsProperty(propertyId, ct) : CanView(propertyId, ct))
             ? await db.PropertyPhotos.FirstOrDefaultAsync(p => p.Id == photoId && p.PropertyId == propertyId, ct)
             : null;
 }

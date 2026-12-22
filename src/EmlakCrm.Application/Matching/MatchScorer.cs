@@ -37,6 +37,49 @@ public static class MatchScorer
         return score;
     }
 
+    /// <summary>
+    /// Puanın gerekçelerini danışmanın müşteriye söyleyebileceği kısa cümlelerle verir.
+    /// <see cref="Score"/> ile aynı kuralları izler; puanı 0 olan çift için boş döner.
+    /// </summary>
+    public static List<MatchReason> Explain(CustomerNeed need, Property property)
+    {
+        var reasons = new List<MatchReason>();
+        if (Score(need, property) == 0) return reasons;
+
+        if (!string.IsNullOrWhiteSpace(need.District))
+            reasons.Add(SameText(need.District, property.District)
+                ? new(true, "İlçe uyuyor")
+                : new(false, $"İlçe farklı ({property.District})"));
+
+        if (need.MinPrice is not null || need.MaxPrice is not null)
+        {
+            if (need.MinPrice is not null && property.Price < need.MinPrice)
+                reasons.Add(new(false, "Bütçenin altında"));
+            else if (need.MaxPrice is null || property.Price <= need.MaxPrice)
+                reasons.Add(new(true, "Bütçe uygun"));
+            else
+            {
+                var over = (int)Math.Ceiling((property.Price / need.MaxPrice.Value - 1) * 100);
+                reasons.Add(new(false, $"Bütçenin %{over} üstünde"));
+            }
+        }
+
+        if (need.MinRooms is not null)
+            reasons.Add(property.Rooms >= need.MinRooms
+                ? new(true, "Oda sayısı uygun")
+                : new(false, $"{need.MinRooms - property.Rooms} oda eksik"));
+
+        if (need.MinArea is not null || need.MaxArea is not null)
+        {
+            if (need.MinArea is not null && property.Area < need.MinArea)
+                reasons.Add(new(false, $"Alan küçük ({property.Area} m²)"));
+            else if (need.MaxArea is not null && property.Area > need.MaxArea)
+                reasons.Add(new(false, $"Alan büyük ({property.Area} m²)"));
+            else reasons.Add(new(true, "Alan uygun"));
+        }
+        return reasons;
+    }
+
     private static int PriceScore(CustomerNeed need, decimal price)
     {
         if (need.MinPrice is not null && price < need.MinPrice) return 0;
@@ -50,3 +93,6 @@ public static class MatchScorer
     private static bool SameText(string a, string b) =>
         string.Compare(a.Trim(), b.Trim(), Tr, System.Globalization.CompareOptions.IgnoreCase) == 0;
 }
+
+/// <summary>Eşleşme puanının bir gerekçesi. <see cref="IsPositive"/> false ise talepten sapmadır.</summary>
+public record MatchReason(bool IsPositive, string Text);

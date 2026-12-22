@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EmlakCrm.Mobile.ViewModels"
+             xmlns:c="clr-namespace:EmlakCrm.Contracts;assembly=EmlakCrm.Contracts"
+             x:Class="EmlakCrm.Mobile.Views.PropertyDetailPage"
+             x:DataType="vm:PropertyDetailViewModel"
+             Title="Portföy">
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="8">
+                <Border Style="{StaticResource Card}" Padding="0" HeightRequest="190" StrokeShape="RoundRectangle 12">
+                    <Image Source="{Binding CoverImage}" Aspect="AspectFill"
+                           SemanticProperties.Description="Portföy kapak fotoğrafı" />
+                </Border>
+
+                <Label Text="{Binding Property.Title}" Style="{StaticResource Title}" />
+                <Label Text="{Binding Property.Price, StringFormat='{0:N0} ₺'}" FontSize="22" FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}" />
+                <HorizontalStackLayout Spacing="6">
+                    <Label Text="{Binding Property.ListingType, Converter={StaticResource EnumDisplay}}" Style="{StaticResource Muted}" />
+                    <Label Text="·" Style="{StaticResource Muted}" />
+                    <Label Text="{Binding Property.PropertyType, Converter={StaticResource EnumDisplay}}" Style="{StaticResource Muted}" />
+                    <Label Text="·" Style="{StaticResource Muted}" />
+                    <Label Text="{Binding Property.Rooms, StringFormat='{0}+1'}" Style="{StaticResource Muted}" />
+                    <Label Text="·" Style="{StaticResource Muted}" />
+                    <Label Text="{Binding Property.Area, StringFormat='{0} m²'}" Style="{StaticResource Muted}" />
+                </HorizontalStackLayout>
+                <Label Text="{Binding Property.District}" Style="{StaticResource Muted}" />
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource Error}" />
+
+                <Label Text="Yetki ve EİDS" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="{Binding EidsText}" />
+                        <Label Text="{Binding AuthorizationText}" />
+                        <Label Text="Yazılı yetki sözleşmesi yüklü" IsVisible="{Binding Property.HasWrittenContract}" />
+                        <Label Text="Satılık portföy, e-Devlet onayı ve geçerli yetki olmadan paylaşılamaz."
+                               Style="{StaticResource Error}" IsVisible="{Binding NeedsAttention}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Paylaş" Command="{Binding ShareCommand}" IsEnabled="{Binding Property.CanShare}" />
+
+                <Label Text="Eşleşen müşteriler" Style="{StaticResource SectionHeader}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Matches}">
+                    <BindableLayout.EmptyView>
+                        <Label Text="Bu portföyle eşleşen müşteriniz yok" Style="{StaticResource Muted}" />
+                    </BindableLayout.EmptyView>
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="c:MatchResponse">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenMatchCommand, Source={RelativeSource AncestorType={x:Type vm:PropertyDetailViewModel}}, x:DataType=vm:PropertyDetailViewModel}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding CustomerName}" FontAttributes="Bold" />
+                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Reasons}" Spacing="1" Margin="0,4,0,0">
+    <BindableLayout.ItemTemplate>
+        <DataTemplate x:DataType="c:MatchReasonResponse">
+            <Label Text="{Binding Text}" FontSize="12" TextColor="{StaticResource Warning}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsPositive}" Value="True">
+                        <Setter Property="TextColor" Value="{StaticResource Success}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+        </DataTemplate>
+    </BindableLayout.ItemTemplate>
+</VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1" Text="{Binding Score, StringFormat='%{0}'}" FontSize="20" FontAttributes="Bold"
+                                           TextColor="{StaticResource Primary}" VerticalOptions="Start" />
+                                    <Button Grid.Column="2" Text="Ara" Style="{StaticResource IconButton}" VerticalOptions="Start"
+                                            Command="{Binding CallMatchCommand, Source={RelativeSource AncestorType={x:Type vm:PropertyDetailViewModel}}, x:DataType=vm:PropertyDetailViewModel}" CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="Müşteriyi ara" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

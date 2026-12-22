@@ -1,4 +1,5 @@
 using EmlakCrm.Api.Contracts;
+using EmlakCrm.Contracts;
 using EmlakCrm.Api.Services;
 using EmlakCrm.Domain;
 using EmlakCrm.Infrastructure.Persistence;
@@ -23,9 +24,30 @@ public class AuthController(AppDbContext db, TokenService tokens, IPasswordHashe
 
         var user = new User { Email = email, FullName = req.FullName.Trim(), Phone = req.Phone };
         user.PasswordHash = hasher.HashPassword(user, req.Password);
+
+        Office office;
+        if (string.IsNullOrWhiteSpace(req.InviteCode))
+        {
+            var name = string.IsNullOrWhiteSpace(req.OfficeName) ? $"{user.FullName} Ofisi" : req.OfficeName.Trim();
+            office = new Office { Name = name };
+            db.Offices.Add(office);
+            user.Role = UserRole.Manager;
+        }
+        else
+        {
+            var code = req.InviteCode.Trim().ToUpperInvariant();
+            var invitation = await db.Invitations.FirstOrDefaultAsync(
+                i => i.Code == code && i.Email == email && i.AcceptedAt == null, ct);
+            if (invitation is null)
+                return BadRequest(new { message = "Davet kodu geçersiz ya da bu e-posta için değil." });
+            invitation.AcceptedAt = DateTime.UtcNow;
+            office = await db.Offices.FirstAsync(o => o.Id == invitation.OfficeId, ct);
+            user.Role = UserRole.Agent;
+        }
+        user.OfficeId = office.Id;
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
-        return ToResponse(user);
+        return ToResponse(user, office);
     }
 
     [HttpPost("login")]
@@ -35,12 +57,12 @@ public class AuthController(AppDbContext db, TokenService tokens, IPasswordHashe
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
         if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, req.Password) == PasswordVerificationResult.Failed)
             return Unauthorized(new { message = "E-posta veya şifre hatalı." });
-        return ToResponse(user);
+        return ToResponse(user, await db.Offices.FirstAsync(o => o.Id == user.OfficeId, ct));
     }
 
-    private AuthResponse ToResponse(User user)
+    private AuthResponse ToResponse(User user, Office office)
     {
         var (token, expires) = tokens.Create(user);
-        return new AuthResponse(token, expires, user.Id, user.FullName);
+        return new AuthResponse(token, expires, user.Id, user.FullName, office.Id, office.Name, user.Role);
     }
 }

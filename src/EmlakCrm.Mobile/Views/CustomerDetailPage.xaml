@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EmlakCrm.Mobile.ViewModels"
+             xmlns:c="clr-namespace:EmlakCrm.Contracts;assembly=EmlakCrm.Contracts"
+             x:Class="EmlakCrm.Mobile.Views.CustomerDetailPage"
+             x:DataType="vm:CustomerDetailViewModel"
+             Title="Müşteri">
+
+    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="8">
+                <Label Text="{Binding Customer.FullName}" Style="{StaticResource Title}" />
+                <Label Text="{Binding Customer.Phone}" Style="{StaticResource Muted}" />
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource Error}" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                    <Button Text="Ara" Command="{Binding CallCommand}" />
+                    <Button Grid.Column="1" Text="WhatsApp" Command="{Binding WhatsAppCommand}"
+                            BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
+                            BorderColor="{StaticResource Primary}" BorderWidth="1.5" />
+                </Grid>
+
+                <Label Text="Talep" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource Card}">
+                    <Label Text="{Binding NeedSummary}" LineBreakMode="WordWrap" />
+                </Border>
+
+                <Label Text="Eşleşmeler" Style="{StaticResource SectionHeader}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Matches}">
+                    <BindableLayout.EmptyView>
+                        <Label Text="Henüz eşleşen portföy yok" Style="{StaticResource Muted}" />
+                    </BindableLayout.EmptyView>
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="c:MatchResponse">
+                            <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenMatchCommand, Source={RelativeSource AncestorType={x:Type vm:CustomerDetailViewModel}}, x:DataType=vm:CustomerDetailViewModel}" CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding PropertyTitle}" FontAttributes="Bold" />
+                                        <Label Text="{Binding PropertyPrice, StringFormat='{0:N0} ₺'}" Style="{StaticResource Muted}" />
+                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Reasons}" Spacing="1" Margin="0,4,0,0">
+    <BindableLayout.ItemTemplate>
+        <DataTemplate x:DataType="c:MatchReasonResponse">
+            <Label Text="{Binding Text}" FontSize="12" TextColor="{StaticResource Warning}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsPositive}" Value="True">
+                        <Setter Property="TextColor" Value="{StaticResource Success}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+        </DataTemplate>
+    </BindableLayout.ItemTemplate>
+</VerticalStackLayout>
+                                    </VerticalStackLayout>
+                                    <Label Grid.Column="1" Text="{Binding Score, StringFormat='%{0}'}" FontSize="20" FontAttributes="Bold"
+                                           TextColor="{StaticResource Primary}" VerticalOptions="Start" />
+                                    <Button Grid.Column="2" Text="WA" Style="{StaticResource IconButton}" VerticalOptions="Start"
+                                            Command="{Binding SendMatchCommand, Source={RelativeSource AncestorType={x:Type vm:CustomerDetailViewModel}}, x:DataType=vm:CustomerDetailViewModel}" CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="Portföyü WhatsApp ile öner" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <Label Text="Takip ekle" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Entry Placeholder="Ne yapılacak? Örn. Kredi onayını sor" Text="{Binding NewFollowUpText}" />
+                        <DatePicker Date="{Binding NewFollowUpDate}" MinimumDate="{x:Static sys:DateTime.Today}" />
+                        <Button Text="Takibi kaydet" Command="{Binding AddFollowUpCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Notlar" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Editor Placeholder="Görüşme notu" Text="{Binding NewNote}" AutoSize="TextChanges" MinimumHeightRequest="60" />
+                        <Button Text="Notu ekle" Command="{Binding AddNoteCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Notes}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="c:NoteResponse">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding Text}" />
+                                    <Label Text="{Binding CreatedAt, Converter={StaticResource UtcToLocal}, StringFormat='{0:d MMMM yyyy HH:mm}'}"
+                                           Style="{StaticResource Muted}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

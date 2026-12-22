@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EmlakCrm.Infrastructure;
 
-/// <summary>Portföy veya talep değişince eşleşmeleri yeniden hesaplar. Yalnızca aynı kullanıcının kayıtları eşleşir.</summary>
+/// <summary>Portföy veya talep değişince eşleşmeleri yeniden hesaplar. Eşleştirme ofis içinde yapılır: bir danışmanın portföyü ofisteki tüm taleplerle eşleşir.</summary>
 public class MatchService(AppDbContext db)
 {
     public async Task RecomputeForPropertyAsync(Guid propertyId, CancellationToken ct = default)
@@ -16,7 +16,7 @@ public class MatchService(AppDbContext db)
         if (property.Status == PropertyStatus.Active)
         {
             var needs = await db.CustomerNeeds
-                .Where(n => n.Customer!.UserId == property.UserId
+                .Where(n => n.Customer!.OfficeId == property.OfficeId
                          && n.Customer.Status == CustomerStatus.Active
                          && n.ListingType == property.ListingType
                          && n.PropertyType == property.PropertyType)
@@ -34,7 +34,7 @@ public class MatchService(AppDbContext db)
         if (need.Customer!.Status == CustomerStatus.Active)
         {
             var properties = await db.Properties
-                .Where(p => p.UserId == need.Customer.UserId
+                .Where(p => p.OfficeId == need.Customer.OfficeId
                          && p.Status == PropertyStatus.Active
                          && p.ListingType == need.ListingType
                          && p.PropertyType == need.PropertyType)
